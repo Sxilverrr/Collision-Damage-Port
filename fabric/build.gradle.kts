@@ -1,7 +1,7 @@
 @file:Suppress("UnstableApiUsage")
 
 plugins {
-    id("dev.architectury.loom")
+    id("dev.architectury.loom-no-remap")
     id("architectury-plugin")
     id("com.gradleup.shadow")
 }
@@ -33,17 +33,16 @@ repositories {
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraft")
-    mappings(loom.officialMojangMappings())
-    modImplementation("net.fabricmc:fabric-loader:${common.mod.dep("fabric_loader")}")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${common.mod.dep("fabric_api")}")
-    modImplementation("me.shedaniel.cloth:cloth-config-fabric:${common.mod.dep("cloth_config")}") {
+    implementation("net.fabricmc:fabric-loader:${common.mod.dep("fabric_loader")}")
+    implementation("net.fabricmc.fabric-api:fabric-api:${common.mod.dep("fabric_api")}")
+    implementation("me.shedaniel.cloth:cloth-config-fabric:${common.mod.dep("cloth_config")}") {
         exclude(group = "net.fabricmc.fabric-api")
     }
-    modImplementation("com.terraformersmc:modmenu:${common.mod.dep("modmenu")}") {
+    implementation("com.terraformersmc:modmenu:${common.mod.dep("modmenu")}") {
         exclude(group = "net.fabricmc.fabric-api")
     }
 
-    commonBundle(project(common.path, "namedElements")) { isTransitive = false }
+    commonBundle(project(common.path)) { isTransitive = false }
     shadowBundle(project(common.path, "transformProductionFabric")) { isTransitive = false }
 }
 
@@ -55,9 +54,8 @@ loom {
 }
 
 java {
-    val java = if (stonecutter.eval(minecraft, ">=1.20.5")) JavaVersion.VERSION_21 else JavaVersion.VERSION_17
-    targetCompatibility = java
-    sourceCompatibility = java
+    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.VERSION_25
 }
 
 tasks.jar {
@@ -66,13 +64,12 @@ tasks.jar {
 
 tasks.shadowJar {
     configurations = listOf(shadowBundle)
-    archiveClassifier = "dev-shadow"
+    archiveClassifier = null
     exclude("architectury.common.json")
 }
 
-tasks.remapJar {
-    input = tasks.shadowJar.get().archiveFile
-    archiveClassifier = null
+tasks.assemble {
+    dependsOn(tasks.shadowJar)
 }
 
 tasks.processResources {
@@ -85,6 +82,6 @@ tasks.processResources {
 }
 
 tasks.register<Copy>("buildAndCollect") {
-    from(tasks.remapJar)
+    from(tasks.shadowJar)
     into(rootProject.layout.buildDirectory.dir("libs/${mod.version}/$loader"))
 }

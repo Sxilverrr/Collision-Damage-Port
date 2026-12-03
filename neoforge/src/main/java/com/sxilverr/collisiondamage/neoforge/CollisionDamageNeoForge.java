@@ -20,24 +20,15 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-//? if >=1.21.11 {
-/*import net.minecraft.resources.Identifier;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-*///?} else {
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.PacketDistributor;
-//?}
 
 @Mod(CollisionDamage.MODID)
 public class CollisionDamageNeoForge {
 
     private record Impact(double accel) implements CustomPacketPayload {
 
-        //? if >=1.21.11 {
-        /*static final Type<Impact> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CollisionDamage.MODID, "collision_s"));
-        *///?} else {
-        static final Type<Impact> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CollisionDamage.MODID, "collision_s"));
-        //?}
+        static final Type<Impact> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CollisionDamage.MODID, "collision_s"));
 
         static final StreamCodec<RegistryFriendlyByteBuf, Impact> CODEC = StreamCodec.composite(ByteBufCodecs.DOUBLE, Impact::accel, Impact::new);
 
@@ -48,7 +39,11 @@ public class CollisionDamageNeoForge {
     }
 
     public CollisionDamageNeoForge(IEventBus modEventBus, ModContainer container, Dist dist) {
+        //? if >=26.3 {
+        /*container.registerConfig(ModConfig.Type.SYNCED, ConfigSpec.SPEC);
+        *///?} else {
         container.registerConfig(ModConfig.Type.SERVER, ConfigSpec.SPEC);
+        //?}
         if (dist.isClient()) container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(ConfigSpec::onLoad);
         modEventBus.addListener(CollisionDamageNeoForge::registerPayloads);
@@ -70,11 +65,7 @@ public class CollisionDamageNeoForge {
         if (!event.getEntity().isLocalPlayer()) return;
         double accel = CollisionDamageHelper.impact(event.getEntity());
         if (accel <= 0) return;
-        //? if >=1.21.11 {
-        /*ClientPacketDistributor.sendToServer(new Impact(accel));
-        *///?} else {
-        PacketDistributor.sendToServer(new Impact(accel));
-        //?}
+        ClientPacketDistributor.sendToServer(new Impact(accel));
     }
 
     private static void onEntityTick(EntityTickEvent.Post event) {

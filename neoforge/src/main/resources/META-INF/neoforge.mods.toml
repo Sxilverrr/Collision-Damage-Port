@@ -9,7 +9,7 @@ version = "${version}"
 displayName = "${name}"
 authors = "fonnymunkey, Sxilverr"
 description = "Adds acceleration-based collision damage to the player."
-logoFile = "title.png"
+iconFile = "title.png"
 credits = "Original mod by fonnymunkey, Ported by Sxilverr"
 displayURL = "https://www.curseforge.com/minecraft/mc-mods/collision-damage-port"
 

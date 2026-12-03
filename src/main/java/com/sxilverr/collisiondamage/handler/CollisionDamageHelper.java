@@ -71,10 +71,6 @@ public final class CollisionDamageHelper {
 
         target.playSound(damage > 4 ? SoundEvents.GENERIC_BIG_FALL : SoundEvents.GENERIC_SMALL_FALL, 1.0F, 1.0F);
         DamageSource source = Config.damageTypeWall ? target.damageSources().flyIntoWall() : target.damageSources().fall();
-        //? if >=1.21.2 {
-        /*target.hurtServer(level, source, damage);
-        *///?} else {
-        target.hurt(source, damage);
-        //?}
+        target.hurtServer(level, source, damage);
     }
 }
